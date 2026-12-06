@@ -130,8 +130,13 @@ export const SOURCE_TITLES: Record<InboxSource, string> = {
   assigned: "Assigned to you",
   repoIssues: "Open issues",
   authoredIssues: "Issues you opened",
+  repoIssuesUnassigned: "Unassigned repository issues",
+  repoIssuesAssigned: "Assigned repository issues",
+  authoredIssuesUnassigned: "Unassigned issues you opened",
+  authoredIssuesAssigned: "Assigned issues you opened",
   repoPRs: "Incoming",
   recentlyDone: "Recently done",
+  othersDone: "Recently closed by others",
 }
 
 export const sourceTitle = (source: string) =>
