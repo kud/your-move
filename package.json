@@ -15,16 +15,16 @@
     "test:watch": "vitest"
   },
   "dependencies": {
-    "@kud/gh": "0.18.0",
-    "@kud/gh-workflow": "0.11.0",
-    "next": "16.4.6",
+    "@kud/gh": "0.23.0",
+    "@kud/gh-workflow": "0.22.0",
+    "next": "16.5.0",
     "react": "19.3.1",
     "react-dom": "19.3.1"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "4.3.5",
-    "@types/node": "26.6.6",
-    "@types/react": "19.3.0",
+    "@types/node": "26.6.11",
+    "@types/react": "19.3.3",
     "@types/react-dom": "19.3.0",
     "tailwindcss": "4.3.5",
     "typescript": "6.0.3",

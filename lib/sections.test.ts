@@ -2,13 +2,14 @@ import { readFileSync } from "node:fs"
 
 import { describe, expect, it } from "vitest"
 
-import { INBOX_SOURCES } from "@kud/gh/inbox"
+import { ALL_INBOX_SOURCES, INBOX_SOURCES } from "@kud/gh/inbox"
 
 import { BOARD_W, cellRule, COLUMNS, DONE, sectionOf } from "@/components/board"
 import {
   heatOf,
   shortfalls,
   PRESENTED_SECTIONS,
+  PRESENTED_SOURCES,
   STALE_AFTER,
   truncations,
 } from "@/lib/sections"
@@ -36,6 +37,10 @@ import type { Row } from "@/lib/github"
 const asRow = (source: string) => ({ source }) as unknown as Row
 
 describe("the section contract with @kud/gh", () => {
+  it("keeps browser-side source titles in library source order", () => {
+    expect(PRESENTED_SOURCES).toEqual(ALL_INBOX_SOURCES)
+  })
+
   it("gives every source the library emits a column to land in", () => {
     for (const source of INBOX_SOURCES)
       expect(COLUMNS, `${source} has no column`).toContain(

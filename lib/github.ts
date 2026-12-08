@@ -50,8 +50,13 @@ const STANDING_OF: Record<InboxSource, string> = {
   assigned: "assigned",
   repoIssues: "issues",
   authoredIssues: "issues",
+  repoIssuesUnassigned: "issues",
+  repoIssuesAssigned: "issues",
+  authoredIssuesUnassigned: "issues",
+  authoredIssuesAssigned: "issues",
   repoPRs: "incoming",
   recentlyDone: "done",
+  othersDone: "done",
 }
 
 export type Row = GHItem & {

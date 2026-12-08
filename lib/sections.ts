@@ -1,4 +1,4 @@
-import { INBOX_SOURCES, type InboxSource, type SourceCoverage } from "@kud/gh"
+import type { InboxSource, SourceCoverage } from "@kud/gh/inbox"
 
 /*
  * Presentation only.
@@ -132,7 +132,17 @@ export const SOURCE_TITLES: Record<InboxSource, string> = {
   authoredIssues: "Issues you opened",
   repoPRs: "Incoming",
   recentlyDone: "Recently done",
+  repoIssuesUnassigned: "Unassigned repository issues",
+  repoIssuesAssigned: "Assigned repository issues",
+  authoredIssuesUnassigned: "Unassigned issues you opened",
+  authoredIssuesAssigned: "Assigned issues you opened",
+  othersDone: "Recently closed by others",
 }
+
+// Keep the browser free of the Node-only gh transport. The title map already
+// enumerates the sources in display order; the contract test checks that order
+// against the library, without importing its runtime into the client bundle.
+export const PRESENTED_SOURCES = Object.keys(SOURCE_TITLES) as InboxSource[]
 
 export const sourceTitle = (source: string) =>
   SOURCE_TITLES[source as InboxSource] ?? source
@@ -215,7 +225,7 @@ export const heatOf = (
  * input faithfully twice, the first time being the ten columns that fell
  * through to FALLBACK for four days. Both silences look like design.
  *
- * In `INBOX_SOURCES` order, so the list reads in the same sequence as the board
+ * In the title map's tested source order, so the list reads in the same sequence as the board
  * and cannot reorder itself between two fetches.
  *
  * An absent `coverage` yields nothing, and that is the direction to fail in: a
@@ -250,7 +260,7 @@ export const truncations = (
   coverage?: Partial<Record<InboxSource, SourceCoverage>>,
 ): Truncation[] =>
   coverage
-    ? INBOX_SOURCES.flatMap((source) => {
+    ? PRESENTED_SOURCES.flatMap((source) => {
         const seen = coverage[source]
         return seen?.capped
           ? [
@@ -280,5 +290,5 @@ export const shortfalls = (
   coverage?: Partial<Record<InboxSource, SourceCoverage>>,
 ): InboxSource[] =>
   coverage
-    ? INBOX_SOURCES.filter((source) => coverage[source]?.partial)
+    ? PRESENTED_SOURCES.filter((source) => coverage[source]?.partial)
     : []
