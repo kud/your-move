@@ -72,7 +72,9 @@ export const config = {
      * single fact about the board — that is what makes excluding them safe, and
      * it is the property to re-check before adding a fifth.
      *
-     * `api/auth` is a prefix, so it covers login, callback and logout alike.
+     * The first group is whole paths: `login` is that page alone, not a route
+     * whose name happens to start the same way. The second is folders, so
+     * `api/auth/` covers login, callback and logout alike.
      *
      * `api/version` returns one build identifier and nothing else — it holds no
      * fact about the board, which is the test above. It is outside the gate
@@ -83,6 +85,6 @@ export const config = {
      * Kept in step with `pwa.test.ts`, which asserts this list exactly, so a
      * quiet widening fails a test rather than a review.
      */
-    "/((?!login|api/auth|api/version|_next/static|_next/image|favicon.ico|manifest.webmanifest|icons/|sw.js|offline).*)",
+    "/((?!(?:login|api/version|_next/image|favicon\\.ico|manifest\\.webmanifest|sw\\.js|offline)$|(?:api/auth|_next/static|icons)/).*)",
   ],
 }
