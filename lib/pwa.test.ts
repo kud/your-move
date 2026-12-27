@@ -1,3 +1,4 @@
+import { unstable_doesMiddlewareMatch } from "next/experimental/testing/server"
 import { describe, expect, it } from "vitest"
 
 import { config as middlewareConfig } from "../middleware.js"
@@ -50,13 +51,21 @@ describe("manifest", () => {
  * The paths the middleware's negative lookahead lets through, read back out of
  * the matcher itself rather than restated.
  */
-const exclusions = (): string[] => {
+const exclusions = (): { pages: string[]; folders: string[] } => {
   const [matcher] = middlewareConfig.matcher
-  const inside = /\(\?!(.+?)\)/.exec(matcher)?.[1]
+  const inside = /\(\?!\(\?:(.+?)\)\$\|\(\?:(.+?)\)\/\)/.exec(matcher)
 
-  if (!inside) throw new Error(`no negative lookahead in matcher: ${matcher}`)
-  return inside.split("|")
+  if (!inside?.[1] || !inside[2])
+    throw new Error(`no negative lookahead in matcher: ${matcher}`)
+  return {
+    pages: inside[1].replaceAll("\\", "").split("|"),
+    folders: inside[2].split("|"),
+  }
 }
+
+/** Asked of Next itself, so the test holds what the framework will do. */
+const isGated = (path: string): boolean =>
+  unstable_doesMiddlewareMatch({ config: middlewareConfig, url: path })
 
 describe("middleware matcher", () => {
   /*
@@ -68,33 +77,72 @@ describe("middleware matcher", () => {
    * a deliberate edit to this list, not slip through as a one-word diff.
    */
   it("lets through exactly the paths that carry nothing private", () => {
-    expect(new Set(exclusions())).toEqual(
+    const { pages, folders } = exclusions()
+
+    expect(new Set(pages)).toEqual(
       new Set([
         "login",
-        "api/auth",
         "api/version",
-        "_next/static",
         "_next/image",
         "favicon.ico",
         "manifest.webmanifest",
-        "icons/",
         "sw.js",
         "offline",
       ]),
     )
+    expect(new Set(folders)).toEqual(
+      new Set(["api/auth", "_next/static", "icons"]),
+    )
+  })
+
+  it.each([
+    "/login",
+    "/login?to=/inbox",
+    "/api/auth/login",
+    "/api/auth/callback?code=x&state=y",
+    "/api/auth/logout",
+    "/api/version",
+    "/_next/static/chunks/main.js",
+    "/_next/image?url=%2Ficons%2Ficon-192.png&w=64&q=75",
+    "/favicon.ico",
+    "/manifest.webmanifest",
+    "/icons/icon-192.png",
+    "/sw.js",
+    "/offline",
+  ])("leaves %s public", (path) => {
+    expect(isGated(path)).toBe(false)
+  })
+
+  it.each([
+    "/",
+    "/api/inbox",
+    "/api/row",
+    "/api/labels",
+    "/api/perms",
+    "/api/pulse",
+    "/login-history",
+    "/login/devices",
+    "/api/auth-log",
+    "/api/versions",
+    "/_next/images",
+    "/_next/statics/a.js",
+    "/faviconXico",
+    "/swXjs",
+    "/sw.js.map",
+    "/iconset",
+    "/offline-queue",
+  ])("keeps %s behind the gate", (path) => {
+    expect(isGated(path)).toBe(true)
   })
 
   it("covers every file the service worker precaches", () => {
     /* Kept in step with `PRECACHE` in `public/sw.js`. A precache entry the gate
        refuses does not fail loudly — `addAll` rejects, the install never
        completes, and the app simply is never offline-capable. */
-    const precached = ["/offline", "/manifest.webmanifest", "/icons/icon-192.png"]
-    const allowed = exclusions()
-
-    for (const path of precached)
+    for (const path of ["/offline", "/manifest.webmanifest", "/icons/icon-192.png"])
       expect(
-        allowed.some((entry) => path.slice(1).startsWith(entry)),
+        isGated(path),
         `${path} is behind the gate, so the service worker cannot precache it`,
-      ).toBe(true)
+      ).toBe(false)
   })
 })
